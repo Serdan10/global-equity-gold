@@ -9,7 +9,6 @@ import exchange_calendars as calendars
 import numpy as np
 import pandas as pd
 import yfinance as yf
-from scipy import stats
 from scipy.optimize import fsolve
 
 # ---------------- Sample period (set explicitly) ----------------
@@ -50,14 +49,14 @@ SEED = 2270
 # ============================================================================ data
 def download_closes(tickers, start, end, attempts=3):
     # Adjusted daily closes for the tickers from start to end (both dates included).
-    fetch_start = (pd.Timestamp(start) - pd.Timedelta(days=31)).strftime("%Y-%m-%d")
-    fetch_end = (pd.Timestamp(end) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")     # yfinance excludes the end date
+    fetch_start = str(np.datetime64(start) - np.timedelta64(31, "D"))
+    fetch_end = str(np.datetime64(end) + np.timedelta64(1, "D"))                    # yfinance excludes the end date
     for attempt in range(1, attempts + 1):
         raw = yf.download(tickers, start=fetch_start, end=fetch_end, interval="1d",
                           auto_adjust=True, progress=False, threads=False)
-        if len(raw) > 0:
-            closes = raw["Close"].reindex(columns=tickers).sort_index()
-            if closes.notna().any().all():
+        if raw is not None and len(raw) > 0:
+            closes = pd.DataFrame(raw["Close"]).reindex(columns=tickers).sort_index()
+            if closes.notna().to_numpy().any(axis=0).all():           # every ticker has at least one price
                 return closes
         time.sleep(5 * attempt)
     raise RuntimeError("Yahoo Finance did not return a complete price history.")
@@ -88,7 +87,7 @@ def policy_weights(gold_share, em_share_of_equity):
     return pd.DataFrame({"Gold": [developed, emerging, gold_share, 0.0],
                          "Equity": [1 - em_share_of_equity, em_share_of_equity, 0.0, 0.0],
                          "Treasury": [developed, emerging, 0.0, gold_share]},
-                        index=list(HOLDINGS))
+                        index=pd.Index(list(HOLDINGS)))
 
 
 def rebalance_dates(index, frequency):
@@ -136,7 +135,7 @@ def backtest(prices, target, rebalance_on, fee_rate):
             ledger[end] = pd.DataFrame({"Before": before, "Trade": trades, "Fee": fees, "After": holdings})
         start = end
     wealth = positions.sum(axis=1)
-    assert positions.notna().all().all() and (wealth > 0).all()
+    assert positions.notna().to_numpy().all() and (wealth > 0).all()
     return wealth, positions, ledger
 
 
@@ -181,17 +180,21 @@ def relative_measures(wealth, cash_monthly, benchmark):
             rows[name] = {"Beta": 1.0, "Alpha (%/yr)": 0.0, "Alpha t-statistic": np.nan,
                           "Tracking error (%/yr)": 0.0, "Information ratio": np.nan, "R-squared": 1.0}
             continue
-        beta = excess[name].cov(excess[benchmark]) / excess[benchmark].var()
-        monthly_alpha = excess[name].mean() - beta * excess[benchmark].mean()
-        fit = stats.linregress(excess[benchmark], excess[name])                       # same numbers, plus standard errors
-        assert np.isclose(fit.slope, beta) and np.isclose(fit.intercept, monthly_alpha)
+        x, y = excess[benchmark], excess[name]
+        beta = y.cov(x) / x.var()
+        monthly_alpha = y.mean() - beta * x.mean()
+        slope, intercept = np.polyfit(x, y, 1)                                        # check: least-squares line gives the same numbers
+        assert np.isclose(slope, beta) and np.isclose(intercept, monthly_alpha)
+        residuals = y - monthly_alpha - beta * x                                      # standard error of the intercept (alpha)
+        residual_variance = (residuals ** 2).sum() / (len(x) - 2)
+        alpha_standard_error = np.sqrt(residual_variance * (1 / len(x) + x.mean() ** 2 / ((x - x.mean()) ** 2).sum()))
         rows[name] = {
             "Beta": beta,
             "Alpha (%/yr)": 100 * MONTHS_PER_YEAR * monthly_alpha,
-            "Alpha t-statistic": fit.intercept / fit.intercept_stderr if fit.intercept_stderr > 0 else np.nan,
+            "Alpha t-statistic": monthly_alpha / alpha_standard_error if alpha_standard_error > 0 else np.nan,
             "Tracking error (%/yr)": 100 * np.sqrt(MONTHS_PER_YEAR) * active.std(),
             "Information ratio": np.sqrt(MONTHS_PER_YEAR) * active.mean() / active.std(),
-            "R-squared": fit.rvalue ** 2,
+            "R-squared": y.corr(x) ** 2,
         }
     return pd.DataFrame(rows).T
 
