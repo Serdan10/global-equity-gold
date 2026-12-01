@@ -10,7 +10,7 @@ import charts
 import engine as E
 import style as S
 
-COLAB_URL = "https://colab.research.google.com/drive/16jrjdrVBGYc85qjZy7x7ZJZciRE-HeXs?usp=sharing"
+COLAB_URL = "https://colab.research.google.com/drive/1AN5ltRCZz5jsXmgc7Q4BxRmpwtGn1H96"
 GITHUB_URL = "https://github.com/Serdan10/global-equity-gold"
 
 DEFAULTS = {"gold": int(100 * E.GOLD_SHARE), "em": int(100 * E.EM_SHARE_OF_EQUITY), "fee": E.FEE_BPS, "rule": "Quarterly",
