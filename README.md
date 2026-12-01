@@ -10,7 +10,7 @@ A long-term USD investor holds 90% in global shares (81% developed markets, 9% e
 | Equity (benchmark 1) | 90% | 10% | 0% | 0% |
 | Treasury (benchmark 2) | 81% | 9% | 0% | 10% |
 
-- **App:** link added after deployment
+- **App:** <https://global-equity-gold.streamlit.app/>
 - **Notebook (Google Colab):** <https://colab.research.google.com/drive/16jrjdrVBGYc85qjZy7x7ZJZciRE-HeXs?usp=sharing>
 
 ## What you can change
