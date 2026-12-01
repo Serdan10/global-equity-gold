@@ -94,6 +94,6 @@ python -m pytest tests
 
 ## Use of generative AI
 
-OpenAI Codex wrote a first version of the backtest. Anthropic Claude restructured the code and built this app from our specification. We checked the default results of the app against the notebook and the prospectus. The strategy, the benchmarks and the assumptions are our own.
+Codex (OpenAI) wrote a first version of the backtest. Claude (Anthropic) restructured the code and built this app from our specification. We checked the default results of the app against the notebook and the prospectus. The strategy, the benchmarks and the assumptions are our own.
 
 Past performance does not predict future returns. Educational project, not investment advice.
