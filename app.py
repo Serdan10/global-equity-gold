@@ -74,10 +74,6 @@ def long_date(day):
     return f"{day.day} {day:%B %Y}"
 
 
-def ahead(difference, other="Equity"):
-    return f"{S.usd(abs(difference))} {'ahead of' if difference >= 0 else 'behind'} {other}"
-
-
 for key, value in DEFAULTS.items():
     st.session_state.setdefault(key, value)
 st.session_state.setdefault("section", SECTIONS[0])
@@ -93,10 +89,11 @@ except Exception as error:                                   # Yahoo Finance did
 
 # ============================================================================ header
 st.html(S.header(
-    "2270 Financial Modeling · Nova SBE · Group DE",
+    "2270 Financial Modeling, Nova SBE, Group DE",
     "Global Equity and Gold Portfolio",
     "A long-term investor holds global shares and a small, fixed amount of gold, and restores the weights on a fixed schedule. "
-    "Change an assumption and see how the result and the comparison with the two benchmarks respond.",
+    "Change an assumption and see how the result compares with two benchmarks, Equity (shares only) and Treasury "
+    "(short-term Treasuries in place of gold).",
     [("Notebook (Google Colab)", COLAB_URL), ("Source code (GitHub)", GITHUB_URL)]))
 
 # ============================================================================ controls
@@ -120,24 +117,7 @@ r = core(*args)
 wealth, monthly, cash, perf, rel, dd = r["wealth"], r["monthly"], r["cash"], r["performance"], r["relative"], r["drawdowns"]
 n_months = len(monthly)
 first_day, last_day = wealth.index[0], wealth.index[-1]
-rule_text = {"Never": "never rebalanced", "Annual": "rebalanced annually", "Quarterly": "rebalanced quarterly", "Monthly": "rebalanced monthly"}[rule]
-mix = " / ".join(f"{target[t]:g}% {t}" for t in HOLDING_COLORS if target[t] > 0)
-st.html(f'<p class="settings">{mix}, {rule_text}, {monthly.index[0]:%b %Y} to {monthly.index[-1]:%b %Y} ({n_months} months), '
-        f'net of {fee} bp per dollar traded. Benchmarks: Equity (shares only) and Treasury (short-term Treasuries in place of gold).</p>')
-
-# ============================================================================ takeaway
 end = perf["End value"]
-vol_gap = 1 - perf.loc["Gold", "Volatility (%/yr)"] / perf.loc["Equity", "Volatility (%/yr)"]
-if gold == 0:
-    message = "Without gold the portfolio is the Equity benchmark. Raise the gold share to see what a gold holding changes."
-else:
-    volatility = "about as volatile as Equity" if abs(vol_gap) < 0.005 else f"{abs(vol_gap):.0%} {'less' if vol_gap > 0 else 'more'} volatile than Equity"
-    message = (f"With {gold}% in gold the portfolio was {volatility}, and $10,000 ended {ahead(end['Gold'] - end['Equity'])}.")
-    if last_year > first_year:
-        earlier = E.INITIAL_INVESTMENT * wealth.loc[E.year_end_closes(wealth.index)[last_year - 1]]
-        gap = earlier["Gold"] - earlier["Equity"]
-        message += f" One year earlier, at the end of {last_year - 1}, it was {S.usd(abs(gap))} {'ahead' if gap >= 0 else 'behind'}."
-st.html(S.takeaway("Takeaway at these settings", message))
 
 # ============================================================================ key figures
 others = ["Equity", "Treasury"]

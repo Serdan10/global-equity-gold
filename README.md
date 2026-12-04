@@ -25,7 +25,7 @@ A long-term USD investor holds 90% in global shares (81% developed markets, 9% e
 
 **Reset to prospectus** restores these values. The Treasury benchmark always holds the same share in SHY that the Gold portfolio holds in GLD.
 
-The page shows a one-sentence takeaway for the current settings, eight key figures (ending value, average return, volatility, Sharpe ratio, largest drawdown, alpha, beta, information ratio) and five sections:
+The page shows eight key figures (ending value, average return, volatility, Sharpe ratio, largest drawdown, alpha, beta, information ratio) and five sections:
 
 1. **Performance:** growth of $1, value relative to the Equity benchmark, table of all measures.
 2. **Losses:** daily drawdowns, depth and length of the largest loss, the twelve worst months of the Equity benchmark.

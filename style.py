@@ -1,4 +1,4 @@
-"""Look of the app: colour tokens, CSS and small HTML builders (cards, tables, the takeaway box)."""
+"""Look of the app: colour tokens, CSS and small HTML builders (cards and tables)."""
 from html import escape
 
 BG, CARD, INK, INK_SOFT, MUTED, LINE = "#F5F4F0", "#FFFFFF", "#1F1F1F", "#5C5C61", "#86868B", "#E6E3DC"
@@ -55,14 +55,6 @@ button[data-variant="segmented_control"][aria-checked="true"] p {{ color: #FFFFF
 .st-key-section button[data-variant="segmented_control"][aria-checked="true"] p {{ color: #FFFFFF !important; }}
 .st-key-section button[data-variant="segmented_control"][aria-checked="true"]::before {{ background: #FFFFFF; color: var(--ink); }}
 
-/* sentence that states the current settings */
-.settings {{ font-size: 0.98rem; color: var(--ink-soft); margin: 0.35rem 0 0.1rem 0.15rem; line-height: 1.45; }}
-
-/* takeaway box */
-.takeaway {{ background: var(--ink); border-radius: 12px; padding: 1.25rem 1.6rem 1.35rem 1.6rem; }}
-.takeaway .label {{ font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: #D8D2C4; font-weight: 700; margin-bottom: 0.45rem; }}
-.takeaway .text {{ font-size: 1.24rem; line-height: 1.38; font-weight: 700; color: #FFFFFF; margin: 0; max-width: 60rem; }}
-
 /* key figures */
 .kpis {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; }}
 .kpi {{ background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0.95rem 1.1rem 0.9rem 1.1rem; min-width: 0; }}
@@ -101,10 +93,6 @@ def card_head(title, sub=None):
 
 def note(html):
     return f'<p class="card-note">{html}</p>'
-
-
-def takeaway(label, text):
-    return f'<div class="takeaway"><div class="label">{escape(label)}</div><p class="text">{escape(text)}</p></div>'
 
 
 def kpis(items, three=False):
