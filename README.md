@@ -11,7 +11,7 @@ A long-term USD investor holds 90% in global shares (81% developed markets, 9% e
 | Treasury (benchmark 2) | 81% | 9% | 0% | 10% |
 
 - **App:** <https://global-equity-gold.streamlit.app/>
-- **Notebook (Google Colab):** <https://colab.research.google.com/drive/1AN5ltRCZz5jsXmgc7Q4BxRmpwtGn1H96>
+- **Notebook (Google Colab):** <https://colab.research.google.com/drive/1zRSde7HfJVDwrnMWYDwlRsGjl1aiIfhm>
 
 ## What you can change
 
@@ -94,6 +94,6 @@ python -m pytest tests
 
 ## Use of generative AI
 
-OpenAI Codex (GPT-6.2 Astra) wrote a first version of the backtest. Anthropic Claude (Fable 5.2) restructured the code and built this app from our specification. We checked the default results of the app against the notebook and the prospectus. The strategy, the benchmarks and the assumptions are our own.
+OpenAI's Codex (GPT-6.2 Astra) and Anthropic's Claude (Fable 5.2) were used to implement the portfolio backtest in Python, build the Streamlit app, and review and revise our writing. The code applies our rebalancing and trading-cost rules and compares the portfolio with both benchmarks. The group checked the backtest by running the notebook in a Google Colab session and reconciling the trades and costs for the first rebalance. We also checked the prospectus tables and charts and the app's default results against the notebook. Our group is responsible for the final strategy, assumptions, and interpretation.
 
 Past performance does not predict future returns. Educational project, not investment advice.
